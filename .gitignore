@@ -1,29 +1,41 @@
-@'
-
-# Ignore all Python cache files
+# Python
 __pycache__/
 *.py[cod]
-
-# Ignore Jupyter temporary files
+.venv/
+venv/
 .ipynb_checkpoints/
-Untitled*.ipynb
 
-# Ignore all generated datasets
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated datasets
 dataset/raw/
 dataset/processed/
 dataset/prepared/
 dataset/grouped_v1/
 
-# Ignore trained machine learning models
-models/*.joblib
-models/*.pkl
+# Old unused model
+models/sentinelai_random_forest.joblib
 
-# Ignore generated databases
+# Generated databases
 *.db
 *.sqlite
 *.sqlite3
 
-# Ignore generated API test payloads
-backend/*_test_request.json
+# Temporary files
+*.log
+.DS_Store
 
-'@ | Add-Content .\.gitignore
+# Jupyter temporary files
+Untitled*.ipynb
+
+# Generated API test payloads
+backend/*_test_request.json

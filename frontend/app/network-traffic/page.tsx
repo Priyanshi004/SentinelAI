@@ -9,7 +9,6 @@ import {
     CheckCircle2,
     Clock,
     Database,
-    LoaderCircle,
     Network,
     Play,
     RefreshCw,
@@ -17,6 +16,7 @@ import {
     ShieldAlert,
     Square,
     Wifi,
+    LoaderCircle,
 } from "lucide-react";
 
 import {
@@ -160,8 +160,15 @@ export default function NetworkTrafficPage() {
 
     const events: TrafficFlow[] = traffic?.recent_events ?? [];
 
+    const total = traffic?.total_flows ?? 0;
+    const benign = traffic?.benign_flows ?? 0;
+    const attacks = traffic?.attack_flows ?? 0;
+
+    const benignPercent = total > 0 ? (benign / total) * 100 : 0;
+    const attackPercent = total > 0 ? (attacks / total) * 100 : 0;
+
     return (
-        <main className="min-h-screen bg-[#080d19] p-5 text-white md:p-8">
+        <div className="min-h-screen bg-[#080d19] p-5 text-white md:p-8">
             <div className="mx-auto max-w-7xl space-y-7">
 
                 {/* Page Header */}
@@ -233,7 +240,9 @@ export default function NetworkTrafficPage() {
                                             : "text-slate-400"
                                         }`}
                                 >
-                                    {isRunning ? "Monitoring Active" : "Stopped"}
+                                    {isRunning
+                                        ? "Monitoring Active"
+                                        : "Stopped"}
                                 </span>
                             </div>
                         </div>
@@ -246,7 +255,10 @@ export default function NetworkTrafficPage() {
                             className="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             {actionLoading ? (
-                                <LoaderCircle size={17} className="animate-spin" />
+                                <LoaderCircle
+                                    size={17}
+                                    className="animate-spin"
+                                />
                             ) : (
                                 <Play size={17} />
                             )}
@@ -284,7 +296,7 @@ export default function NetworkTrafficPage() {
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         <StatCard
                             title="Total Flows"
-                            value={formatNumber(traffic?.total_flows ?? 0)}
+                            value={formatNumber(total)}
                             subtitle="Processed network flows"
                             icon={ArrowDownUp}
                             iconColor="text-cyan-400"
@@ -293,7 +305,7 @@ export default function NetworkTrafficPage() {
 
                         <StatCard
                             title="Benign Traffic"
-                            value={formatNumber(traffic?.benign_flows ?? 0)}
+                            value={formatNumber(benign)}
                             subtitle="Flows classified as BENIGN"
                             icon={ShieldCheck}
                             iconColor="text-emerald-400"
@@ -302,7 +314,7 @@ export default function NetworkTrafficPage() {
 
                         <StatCard
                             title="Detected Attacks"
-                            value={formatNumber(traffic?.attack_flows ?? 0)}
+                            value={formatNumber(attacks)}
                             subtitle="Flows classified as ATTACK"
                             icon={ShieldAlert}
                             iconColor="text-rose-400"
@@ -335,48 +347,32 @@ export default function NetworkTrafficPage() {
                         <Database size={20} className="text-cyan-400" />
                     </div>
 
-                    {(() => {
-                        const total = traffic?.total_flows ?? 0;
-                        const benign = traffic?.benign_flows ?? 0;
-                        const attacks = traffic?.attack_flows ?? 0;
+                    <div className="mb-3 flex h-4 overflow-hidden rounded-full bg-slate-800">
+                        <div
+                            className="bg-emerald-400 transition-all duration-500"
+                            style={{ width: `${benignPercent}%` }}
+                        />
+                        <div
+                            className="bg-rose-500 transition-all duration-500"
+                            style={{ width: `${attackPercent}%` }}
+                        />
+                    </div>
 
-                        const benignPercent =
-                            total > 0 ? (benign / total) * 100 : 0;
+                    <div className="flex flex-wrap gap-6 text-sm">
+                        <div className="flex items-center gap-2">
+                            <span className="h-3 w-3 rounded-sm bg-emerald-400" />
+                            <span className="text-slate-400">
+                                Benign: {benignPercent.toFixed(2)}%
+                            </span>
+                        </div>
 
-                        const attackPercent =
-                            total > 0 ? (attacks / total) * 100 : 0;
-
-                        return (
-                            <>
-                                <div className="mb-3 flex h-4 overflow-hidden rounded-full bg-slate-800">
-                                    <div
-                                        className="bg-emerald-400 transition-all duration-500"
-                                        style={{ width: `${benignPercent}%` }}
-                                    />
-                                    <div
-                                        className="bg-rose-500 transition-all duration-500"
-                                        style={{ width: `${attackPercent}%` }}
-                                    />
-                                </div>
-
-                                <div className="flex flex-wrap gap-6 text-sm">
-                                    <div className="flex items-center gap-2">
-                                        <span className="h-3 w-3 rounded-sm bg-emerald-400" />
-                                        <span className="text-slate-400">
-                                            Benign: {benignPercent.toFixed(2)}%
-                                        </span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <span className="h-3 w-3 rounded-sm bg-rose-500" />
-                                        <span className="text-slate-400">
-                                            Attacks: {attackPercent.toFixed(2)}%
-                                        </span>
-                                    </div>
-                                </div>
-                            </>
-                        );
-                    })()}
+                        <div className="flex items-center gap-2">
+                            <span className="h-3 w-3 rounded-sm bg-rose-500" />
+                            <span className="text-slate-400">
+                                Attacks: {attackPercent.toFixed(2)}%
+                            </span>
+                        </div>
+                    </div>
                 </section>
 
                 {/* Recent Events */}
@@ -473,7 +469,9 @@ export default function NetworkTrafficPage() {
                                                 className="mx-auto mb-3 text-slate-600"
                                             />
                                             <p className="text-sm text-slate-400">
-                                                No traffic events available.
+                                                {loading
+                                                    ? "Loading traffic events..."
+                                                    : "No traffic events available."}
                                             </p>
                                             <p className="mt-1 text-xs text-slate-500">
                                                 Start monitoring to process network flows.
@@ -505,8 +503,7 @@ export default function NetworkTrafficPage() {
                         </p>
                     </div>
                 </section>
-
             </div>
-        </main>
+        </div>
     );
 }
